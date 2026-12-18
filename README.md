@@ -58,7 +58,7 @@ listing = kreezalid.partners.listings.get(4242)
 
 Responses are the JSON the API sends, decoded, and typed with `TypedDict`s: `order["status"]` is checked by mypy or Pyright and completed by your editor, and nothing is converted on the way. A field the API leaves out is simply absent: read optional fields with `.get()`.
 
-Each API describes its resources in its own way, so a model belongs to its API: `kreezalid.front.Listing`, `kreezalid.admin.Listing` and `kreezalid.partners.Listing` are three types, as are `Order`, `User` and `Variant`. Models the APIs write identically, such as `Pagination`, are shared.
+Each API describes its resources in its own way, so a model belongs to its API: `kreezalid.front.Listing`, `kreezalid.admin.Listing` and `kreezalid.partners.Listing` are three types, as are `Order` and `User`; `Variant` exists in the Admin and Partners APIs only. Models the APIs write identically, such as `Pagination`, are shared.
 
 ```python
 from kreezalid.admin import Order
