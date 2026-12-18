@@ -92,7 +92,7 @@ class Listing(TypedDict):
 
     category: NotRequired[Category]
 
-    category_id: int
+    category_id: NotRequired[int]
     """Category's unique identifier"""
 
     city: NotRequired[str | None]
@@ -119,7 +119,7 @@ class Listing(TypedDict):
 
     medias: NotRequired[str]
 
-    order_type_id: int
+    order_type_id: NotRequired[int]
     """Order type's unique identifier"""
 
     price: NotRequired[float | None]
@@ -151,7 +151,7 @@ class Listing(TypedDict):
 
     supplier: NotRequired[User]
 
-    supplier_id: int
+    supplier_id: NotRequired[int]
     """Supplier's unique identifier"""
 
     tags: NotRequired[list[ListingTag | int | str]]
