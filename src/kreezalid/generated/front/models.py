@@ -1329,8 +1329,8 @@ class OrderItem(TypedDict):
     amount: NotRequired[str | None]
     """Total amount of the line, after discount."""
 
-    base_amount: NotRequired[float | None]
-    """Total amount of the line before the coupon discount."""
+    base_amount: NotRequired[str | float | None]
+    """Total amount of the line before the coupon discount: the same string as `amount` without a coupon, a number with one."""
 
     coupon_type: NotRequired[str | None]
     """Type of the coupon applied to the line, if any (percentage or fixed amount)."""
@@ -1386,23 +1386,23 @@ class OrderItemOptionsItem(TypedDict):
 class OrderItemVariantsItem(TypedDict):
     object: NotRequired[str]
 
-    id: NotRequired[int]
+    id: NotRequired[int | None]
 
-    title: NotRequired[str]
+    title: NotRequired[str | None]
 
-    qty: NotRequired[float]
+    qty: NotRequired[str | None]
 
-    unit_weight: NotRequired[float | None]
+    unit_weight: NotRequired[str | None]
 
-    total_weight: NotRequired[float | None]
+    total_weight: NotRequired[str | None]
 
-    unit_price: NotRequired[float]
+    unit_price: NotRequired[str | None]
 
     price_unit_label: NotRequired[str | None]
 
-    amount: NotRequired[float]
+    amount: NotRequired[str | None]
 
-    currency: NotRequired[str]
+    currency: NotRequired[str | None]
 
 
 class OrderItemDownloadableAssetsItem(TypedDict):
@@ -1425,16 +1425,16 @@ class OrderItemAddOn(TypedDict):
 
     object: NotRequired[Literal["AddOn", "AdminAddOn"]]
 
-    title: NotRequired[str]
+    title: NotRequired[str | None]
 
-    qty: NotRequired[float]
+    qty: NotRequired[str]
 
-    unit_price: NotRequired[float]
+    unit_price: NotRequired[str]
 
     amount: NotRequired[float]
     """`qty` times `unit_price`."""
 
-    currency: NotRequired[str]
+    currency: NotRequired[str | None]
 
 
 class OrderMessage(TypedDict):
