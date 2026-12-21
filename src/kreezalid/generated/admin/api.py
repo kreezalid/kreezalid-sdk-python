@@ -12,11 +12,14 @@ from .models import (
     Category,
     CheckoutRedirect,
     Collection,
+    CollectionInput,
     CollectionModel,
+    CollectionModelInput,
     CollectionModelResult,
     Event,
     ExternalAccount,
     Listing,
+    ListingInput,
     Metafield,
     Order,
     OrderMessage,
@@ -25,6 +28,7 @@ from .models import (
     ShippingRates,
     User,
     Variant,
+    VariantInput,
 )
 from .types import (
     AddOnsUpdateBody,
@@ -406,7 +410,7 @@ class AdminCollectionModels:
 
     def create(
         self,
-        body: CollectionModel,
+        body: CollectionModelInput,
         *,
         dry_run: bool | None = None,
         options: _op.RequestOptions | None = None,
@@ -518,7 +522,7 @@ class AdminCollectionModels:
         self,
         handle: str,
         /,
-        body: CollectionModel,
+        body: CollectionModelInput,
         *,
         by: Literal["handle", "id"] | None = None,
         dry_run: bool | None = None,
@@ -752,7 +756,7 @@ class AdminCollections:
         self,
         handle: str,
         /,
-        body: Collection,
+        body: CollectionInput,
         *,
         by: Literal["handle", "id"] | None = None,
         options: _op.RequestOptions | None = None,
@@ -864,7 +868,7 @@ class AdminListings:
 
     def bulk_create(
         self,
-        body: _builtins.list[Listing],
+        body: _builtins.list[ListingInput],
         *,
         options: _op.RequestOptions | None = None,
     ) -> _builtins.list[ListingsBulkCreateItem]:
@@ -886,7 +890,7 @@ class AdminListings:
 
     def create(
         self,
-        body: Listing,
+        body: ListingInput,
         *,
         options: _op.RequestOptions | None = None,
     ) -> ListingsCreateResult:
@@ -1179,7 +1183,7 @@ class AdminListings:
         self,
         id: int,
         /,
-        body: Listing,
+        body: ListingInput,
         *,
         options: _op.RequestOptions | None = None,
     ) -> ListingsUpdateResult:
@@ -2062,7 +2066,7 @@ class AdminVariants:
         self,
         id: int,
         /,
-        body: Variant,
+        body: VariantInput,
         *,
         options: _op.RequestOptions | None = None,
     ) -> Variant:

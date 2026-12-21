@@ -10,10 +10,12 @@ from ..._core import operation as _op
 from .models import (
     Listing,
     ListingCreateResult,
+    ListingInput,
     Order,
     Pagination,
     ShippingRates,
     Store,
+    StoreInput,
     StoreWriteResult,
 )
 from .types import (
@@ -58,7 +60,7 @@ class PartnersListings:
 
     def bulk_create(
         self,
-        body: _builtins.list[Listing],
+        body: _builtins.list[ListingInput],
         *,
         options: _op.RequestOptions | None = None,
     ) -> _builtins.list[ListingCreateResult]:
@@ -80,7 +82,7 @@ class PartnersListings:
 
     def create(
         self,
-        body: Listing,
+        body: ListingInput,
         *,
         options: _op.RequestOptions | None = None,
     ) -> ListingCreateResult:
@@ -275,7 +277,7 @@ class PartnersListings:
         self,
         id: int,
         /,
-        body: Listing,
+        body: ListingInput,
         *,
         options: _op.RequestOptions | None = None,
     ) -> ListingsUpdateResult:
@@ -486,7 +488,12 @@ class PartnersStores:
     def __init__(self, caller: _op.Caller) -> None:
         self._caller = caller
 
-    def create(self, body: Store, *, options: _op.RequestOptions | None = None) -> StoreWriteResult:
+    def create(
+        self,
+        body: StoreInput,
+        *,
+        options: _op.RequestOptions | None = None,
+    ) -> StoreWriteResult:
         """Create a store, or update the one already carrying this code
 
         Posting a store whose `external_id` already exists UPDATES it. This is what lets you replay your whole store list on a schedule without creating duplicates. `POST /stores/add` is an alias of this endpoint. Only the documented store fields are saved; `opening_hours` and `pickup_hours` each replace that schedule when sent (an empty list clears it) and are left alone when omitted. The store and its hours are saved together or not at all. The response has HTTP status 200 whether the store was saved or refused: check `success`.
@@ -583,7 +590,7 @@ class PartnersStores:
         self,
         id: int,
         /,
-        body: Store,
+        body: StoreInput,
         *,
         options: _op.RequestOptions | None = None,
     ) -> StoreWriteResult:
