@@ -1329,8 +1329,8 @@ class OrderItem(TypedDict):
     amount: NotRequired[str | None]
     """Total amount of the line, after discount."""
 
-    base_amount: NotRequired[float | None]
-    """Total amount of the line before the coupon discount."""
+    base_amount: NotRequired[str | None]
+    """Total amount of the line before the coupon discount: the same as `amount` without a coupon."""
 
     coupon_type: NotRequired[str | None]
     """Type of the coupon applied to the line, if any (percentage or fixed amount)."""
@@ -1390,17 +1390,17 @@ class OrderItemVariantsItem(TypedDict):
 
     title: NotRequired[str]
 
-    qty: NotRequired[float]
+    qty: NotRequired[str]
 
-    unit_weight: NotRequired[float | None]
+    unit_weight: NotRequired[str | None]
 
-    total_weight: NotRequired[float | None]
+    total_weight: NotRequired[str | None]
 
-    unit_price: NotRequired[float]
+    unit_price: NotRequired[str]
 
     price_unit_label: NotRequired[str | None]
 
-    amount: NotRequired[float]
+    amount: NotRequired[str]
 
     currency: NotRequired[str]
 
@@ -1427,9 +1427,9 @@ class OrderItemAddOn(TypedDict):
 
     title: NotRequired[str]
 
-    qty: NotRequired[float]
+    qty: NotRequired[str]
 
-    unit_price: NotRequired[float]
+    unit_price: NotRequired[str]
 
     amount: NotRequired[float]
     """`qty` times `unit_price`."""

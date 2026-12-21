@@ -113,7 +113,7 @@ class OrderAddOn(TypedDict):
 
     object: NotRequired[Literal["AddOn", "AdminAddOn"]]
 
-    title: NotRequired[str | None]
+    title: NotRequired[str]
 
     qty: NotRequired[str]
 
@@ -122,7 +122,7 @@ class OrderAddOn(TypedDict):
     amount: NotRequired[float]
     """`qty` times `unit_price`"""
 
-    currency: NotRequired[str | None]
+    currency: NotRequired[str]
 
 
 class Pagination(TypedDict):
