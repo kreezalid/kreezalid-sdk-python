@@ -243,7 +243,7 @@ class ListingsListAttributesItem(TypedDict):
 class ListingsListAttributesItemOptionsItem(TypedDict):
     id: NotRequired[int]
 
-    alias: NotRequired[str]
+    alias: NotRequired[str | None]
 
     title: NotRequired[str]
 
@@ -272,8 +272,8 @@ class ListingsListCategoriesItem(TypedDict):
 
 
 class ListingsListOrderTypesItem(TypedDict):
-    url_token: NotRequired[str]
-    """Token identifying the order type"""
+    url_token: NotRequired[str | None]
+    """Token identifying the order type, `null` when it has none"""
 
     title: NotRequired[str]
 
