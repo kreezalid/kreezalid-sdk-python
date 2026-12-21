@@ -5,15 +5,36 @@ from __future__ import annotations
 from typing import Literal, TypedDict
 
 from .._compat import NotRequired
-from ..shared import AttributeValueError, Group, ListingTag, Pagination
+from ..shared import (
+    AddOn,
+    AddOnInput,
+    AttributeValueError,
+    Group,
+    ListingTag,
+    OrderAddOn,
+    Pagination,
+    Payout,
+    ShippingRates,
+    Shippings,
+    User,
+    Variant,
+    VariantInput,
+)
 
 __all__ = [
+    "AddOn",
+    "AddOnInput",
     "AttributeValueError",
     "Group",
     "ListingTag",
+    "OrderAddOn",
     "Pagination",
-    "AddOn",
-    "AddOnInput",
+    "Payout",
+    "ShippingRates",
+    "Shippings",
+    "User",
+    "Variant",
+    "VariantInput",
     "Category",
     "CategoryOrderTypesItem",
     "CheckoutRedirect",
@@ -39,6 +60,9 @@ __all__ = [
     "ListingMediasItem",
     "ListingOrderType",
     "ListingShippingMethodsItem",
+    "ListingMediaVideosItem",
+    "ListingOptionsItemValuesItem",
+    "ListingOptionsItem",
     "ListingInput",
     "ListingInputAddress",
     "ListingInputCategory",
@@ -46,60 +70,22 @@ __all__ = [
     "ListingInputMediasItem",
     "ListingInputOrderType",
     "ListingInputShippingMethodsItem",
+    "ListingInputMediaVideosItem",
+    "ListingInputOptionsItemValuesItem",
+    "ListingInputOptionsItem",
     "Metafield",
     "Order",
     "OrderBillingAddress",
+    "OrderCancellationBreakdown",
+    "OrderCancellation",
     "OrderItem",
+    "OrderItemOptionsItem",
+    "OrderItemVariantsItem",
+    "OrderItemDownloadableAssetsItem",
     "OrderMessage",
     "PaymentGateway",
-    "Payout",
-    "ShippingRates",
-    "Shippings",
-    "ShippingsAddress",
     "SmartFees",
-    "User",
-    "UserCompany",
-    "Variant",
-    "VariantInput",
 ]
-
-
-class AddOn(TypedDict):
-    """An extra product or service a buyer can add to a listing, such as gift wrapping or an extended warranty."""
-
-    id: NotRequired[int]
-    """Add-on's unique identifier"""
-
-    object: NotRequired[str]
-
-    listing_id: NotRequired[int]
-    """Unique identifier of the listing the add-on belongs to"""
-
-    title: NotRequired[str]
-
-    description: NotRequired[str]
-
-    price: NotRequired[str | None]
-    """Price of the add-on, with two decimal places"""
-
-
-class AddOnInput(TypedDict):
-    """An extra product or service a buyer can add to a listing, such as gift wrapping or an extended warranty."""
-
-    id: NotRequired[int]
-    """Add-on's unique identifier"""
-
-    object: NotRequired[str]
-
-    listing_id: NotRequired[int]
-    """Unique identifier of the listing the add-on belongs to"""
-
-    title: NotRequired[str]
-
-    description: NotRequired[str]
-
-    price: NotRequired[str | float | None]
-    """Price of the add-on, with two decimal places"""
 
 
 class Category(TypedDict):
@@ -260,11 +246,11 @@ class Collection(TypedDict):
     model_pivot: NotRequired[dict[str, object] | None]
     """The criterion its model varies on: `type`, `field` (an attribute's alias) and a readable `name`"""
 
-    created_at: NotRequired[str]
-    """Collection creation date"""
+    created_at: NotRequired[str | None]
+    """Collection creation date, `null` for a collection saved before dates were recorded"""
 
-    updated_at: NotRequired[str]
-    """Date of last update"""
+    updated_at: NotRequired[str | None]
+    """Date of last update, `null` for a collection saved before dates were recorded"""
 
 
 class CollectionError(TypedDict):
@@ -374,11 +360,11 @@ class CollectionInput(TypedDict):
     model_pivot: NotRequired[dict[str, object] | None]
     """The criterion its model varies on: `type`, `field` (an attribute's alias) and a readable `name`"""
 
-    created_at: NotRequired[str]
-    """Collection creation date"""
+    created_at: NotRequired[str | None]
+    """Collection creation date, `null` for a collection saved before dates were recorded"""
 
-    updated_at: NotRequired[str]
-    """Date of last update"""
+    updated_at: NotRequired[str | None]
+    """Date of last update, `null` for a collection saved before dates were recorded"""
 
 
 class CollectionModel(TypedDict):
@@ -800,7 +786,7 @@ class Listing(TypedDict):
     """Public status of the listing: draft, published (visible) or archived (hidden). On creation, a listing is created as published, or as a draft when `is_online` is 0 and no status is sent."""
 
     supplier: NotRequired[User | None]
-    """Vendor of the listing. Same value as `owner` and `user`; kept for compatibility."""
+    """Vendor of the listing. Same value as `owner`, kept for compatibility: read `owner`."""
 
     owner: NotRequired[User]
 
@@ -808,7 +794,7 @@ class Listing(TypedDict):
     """Tags of the listing (the Listing tags app), in the order of the marketplace's list of tags. Read: one object per tag, offline tags included (`online` is false for them); an empty array when the app is off. Write: tag identifiers, tag terms, or the objects as read (their `id` is used); a single value on its own is accepted too. A term matches a tag whatever its case or accents, and so does the former term of a renamed tag; a term that matches no tag creates the tag, online at once. An identifier that matches no tag is ignored. On update, sending `tags` replaces all the tags of the listing, and an empty array removes them; omit the field to leave them untouched."""
 
     user: NotRequired[User | None]
-    """Vendor of the listing. Same value as `owner`."""
+    """Vendor of the listing. Same value as `owner`, kept for compatibility: read `owner`."""
 
     user_id: NotRequired[int]
     """Unique identifier of the vendor (user) who owns the listing. Required on creation."""
@@ -837,6 +823,42 @@ class Listing(TypedDict):
 
     settings: NotRequired[dict[str, object]]
     """Settings the listing inherits from its order type, such as whether payment, shipping or stock are enabled"""
+
+    audience: NotRequired[Literal["public", "pro", "both"]]
+    """Who the listing is shown to: the public space, the pro space, or both"""
+
+    cancellation_policy: NotRequired[dict[str, object] | None]
+    """The cancellation terms the vendor set, when the listing's order type lets vendors set them; `null` otherwise"""
+
+    has_variants: NotRequired[bool]
+    """Whether the listing has variants"""
+
+    media_videos: NotRequired[list[ListingMediaVideosItem] | None]
+    """Videos of the listing, `null` when it has none"""
+
+    options: NotRequired[list[ListingOptionsItem] | None]
+    """The options the variants are made of (size, colour…), with their values; `null` without variants"""
+
+    owner_hidden: NotRequired[bool]
+    """Whether the listing is published anonymously: `owner`, `user` and `supplier` are then a stand-in, without id or link"""
+
+    price_from: NotRequired[float | None]
+    """The lowest price over the variants in stock, for a "from" price; the listing's price without variants"""
+
+    properties: NotRequired[dict[str, object] | None]
+    """Extra key/value properties of the listing, `null` when it has none"""
+
+    public_price: NotRequired[str | float | None]
+    """The public space's price of a listing shown at its trade price in the pro space, when higher; `null` everywhere else"""
+
+    store: NotRequired[dict[str, object]]
+    """Shop of the vendor that holds the item. Present only when your marketplace lets vendors manage several shops and the listing is assigned to one."""
+
+    impact: NotRequired[dict[str, object]]
+    """Estimated environmental impact of the listing. Present only when your marketplace has the Impact app and the listing has an estimate."""
+
+    valid_until: NotRequired[str]
+    """End of validity of the listing, as `YYYY-MM-DD HH:MM:SS`. Present only when set."""
 
 
 class ListingAddress(TypedDict):
@@ -900,15 +922,51 @@ class ListingOrderType(TypedDict):
 class ListingShippingMethodsItem(TypedDict):
     id: NotRequired[int]
 
-    carrier_alias: NotRequired[str]
+    object: NotRequired[str]
 
-    price: NotRequired[str]
+    carrier_alias: NotRequired[str | None]
 
-    sort_priority: NotRequired[float]
+    is_hand_delivery: NotRequired[bool]
+    """Whether the buyer collects the item from the vendor"""
 
-    step_price: NotRequired[str]
+    price: NotRequired[str | None]
+
+    sort_priority: NotRequired[float | None]
+
+    step_price: NotRequired[str | None]
 
     title: NotRequired[str]
+
+    logistic_category_id: NotRequired[int | None]
+    """Logistic category of the listing, whose own rates the price and step price are, or `null`"""
+
+
+class ListingMediaVideosItem(TypedDict):
+    object: NotRequired[str]
+
+    id: NotRequired[int]
+
+    position: NotRequired[int | None]
+
+    media_type: NotRequired[str]
+
+    src: NotRequired[str]
+
+    embed: NotRequired[str | None]
+
+
+class ListingOptionsItemValuesItem(TypedDict):
+    id: NotRequired[int]
+
+    value: NotRequired[str]
+
+    swatch_hex: NotRequired[str | None]
+
+
+class ListingOptionsItem(TypedDict):
+    name: NotRequired[str]
+
+    values: NotRequired[list[ListingOptionsItemValuesItem]]
 
 
 class ListingInput(TypedDict):
@@ -1022,7 +1080,7 @@ class ListingInput(TypedDict):
     """Public status of the listing: draft, published (visible) or archived (hidden). On creation, a listing is created as published, or as a draft when `is_online` is 0 and no status is sent."""
 
     supplier: NotRequired[User | None]
-    """Vendor of the listing. Same value as `owner` and `user`; kept for compatibility."""
+    """Vendor of the listing. Same value as `owner`, kept for compatibility: read `owner`."""
 
     owner: NotRequired[User]
 
@@ -1030,7 +1088,7 @@ class ListingInput(TypedDict):
     """Tags of the listing (the Listing tags app), in the order of the marketplace's list of tags. Read: one object per tag, offline tags included (`online` is false for them); an empty array when the app is off. Write: tag identifiers, tag terms, or the objects as read (their `id` is used); a single value on its own is accepted too. A term matches a tag whatever its case or accents, and so does the former term of a renamed tag; a term that matches no tag creates the tag, online at once. An identifier that matches no tag is ignored. On update, sending `tags` replaces all the tags of the listing, and an empty array removes them; omit the field to leave them untouched."""
 
     user: NotRequired[User | None]
-    """Vendor of the listing. Same value as `owner`."""
+    """Vendor of the listing. Same value as `owner`, kept for compatibility: read `owner`."""
 
     user_id: NotRequired[int]
     """Unique identifier of the vendor (user) who owns the listing. Required on creation."""
@@ -1059,6 +1117,42 @@ class ListingInput(TypedDict):
 
     settings: NotRequired[dict[str, object]]
     """Settings the listing inherits from its order type, such as whether payment, shipping or stock are enabled"""
+
+    audience: NotRequired[Literal["public", "pro", "both"]]
+    """Who the listing is shown to: the public space, the pro space, or both"""
+
+    cancellation_policy: NotRequired[dict[str, object] | None]
+    """The cancellation terms the vendor set, when the listing's order type lets vendors set them; `null` otherwise"""
+
+    has_variants: NotRequired[bool]
+    """Whether the listing has variants"""
+
+    media_videos: NotRequired[list[ListingInputMediaVideosItem] | None]
+    """Videos of the listing, `null` when it has none"""
+
+    options: NotRequired[list[ListingInputOptionsItem] | None]
+    """The options the variants are made of (size, colour…), with their values; `null` without variants"""
+
+    owner_hidden: NotRequired[bool]
+    """Whether the listing is published anonymously: `owner`, `user` and `supplier` are then a stand-in, without id or link"""
+
+    price_from: NotRequired[float | None]
+    """The lowest price over the variants in stock, for a "from" price; the listing's price without variants"""
+
+    properties: NotRequired[dict[str, object] | None]
+    """Extra key/value properties of the listing, `null` when it has none"""
+
+    public_price: NotRequired[str | float | float | None]
+    """The public space's price of a listing shown at its trade price in the pro space, when higher; `null` everywhere else"""
+
+    store: NotRequired[dict[str, object]]
+    """Shop of the vendor that holds the item. Present only when your marketplace lets vendors manage several shops and the listing is assigned to one."""
+
+    impact: NotRequired[dict[str, object]]
+    """Estimated environmental impact of the listing. Present only when your marketplace has the Impact app and the listing has an estimate."""
+
+    valid_until: NotRequired[str]
+    """End of validity of the listing, as `YYYY-MM-DD HH:MM:SS`. Present only when set."""
 
 
 class ListingInputAddress(TypedDict):
@@ -1122,15 +1216,51 @@ class ListingInputOrderType(TypedDict):
 class ListingInputShippingMethodsItem(TypedDict):
     id: NotRequired[int]
 
-    carrier_alias: NotRequired[str]
+    object: NotRequired[str]
 
-    price: NotRequired[str | float]
+    carrier_alias: NotRequired[str | None]
 
-    sort_priority: NotRequired[float]
+    is_hand_delivery: NotRequired[bool]
+    """Whether the buyer collects the item from the vendor"""
 
-    step_price: NotRequired[str | float]
+    price: NotRequired[str | float | None]
+
+    sort_priority: NotRequired[float | None]
+
+    step_price: NotRequired[str | float | None]
 
     title: NotRequired[str]
+
+    logistic_category_id: NotRequired[int | None]
+    """Logistic category of the listing, whose own rates the price and step price are, or `null`"""
+
+
+class ListingInputMediaVideosItem(TypedDict):
+    object: NotRequired[str]
+
+    id: NotRequired[int]
+
+    position: NotRequired[int | None]
+
+    media_type: NotRequired[str]
+
+    src: NotRequired[str]
+
+    embed: NotRequired[str | None]
+
+
+class ListingInputOptionsItemValuesItem(TypedDict):
+    id: NotRequired[int]
+
+    value: NotRequired[str]
+
+    swatch_hex: NotRequired[str | None]
+
+
+class ListingInputOptionsItem(TypedDict):
+    name: NotRequired[str]
+
+    values: NotRequired[list[ListingInputOptionsItemValuesItem]]
 
 
 class Metafield(TypedDict):
@@ -1180,16 +1310,20 @@ class Order(TypedDict):
     has_declined_items: NotRequired[bool]
     """Whether some items of the order were declined"""
 
-    supplier: NotRequired[User]
+    supplier: NotRequired[User | int]
+    """The vendor; only the vendor's identifier when the account no longer exists"""
 
-    customer: NotRequired[User]
+    customer: NotRequired[User | int]
+    """The customer; only the customer's identifier when the account no longer exists"""
 
     checkout_message: NotRequired[str | None]
     """Message the customer left at checkout"""
 
-    customer_url: NotRequired[str]
+    customer_url: NotRequired[str | None]
+    """Link to the order on the customer's side of the marketplace, `null` without a token"""
 
-    supplier_url: NotRequired[str]
+    supplier_url: NotRequired[str | None]
+    """Link to the order on the vendor's side of the marketplace, `null` without a token"""
 
     checkout_at: NotRequired[int | None]
     """Checkout date, as a Unix timestamp; null when the checkout did not complete"""
@@ -1208,13 +1342,14 @@ class Order(TypedDict):
     billing_address: NotRequired[OrderBillingAddress]
     """Billing address; an empty array when the order has none"""
 
-    metafields: NotRequired[list[Metafield] | None]
-    """The order's metafields; null when it has none"""
+    metafields: NotRequired[dict[str, dict[str, object]] | None]
+    """The order's metafields, grouped by namespace then keyed by title: `{"namespace": {"title": "value"}}`; `null` when it has none"""
 
     store: NotRequired[dict[str, object]]
     """The shop the order is collected from, when all its items come from one shop. Absent otherwise."""
 
-    fulfillment_status: NotRequired[Literal["started", "scheduled", "prepared", "shipped", "in_transit", "available", "delivered", "executed", "canceled", "error"]]
+    fulfillment_status: NotRequired[Literal["started", "scheduled", "prepared", "shipped", "in_transit", "available", "delivered", "executed", "canceled", "error"] | None]
+    """Where the delivery stands, `null` until the vendor sets it"""
 
     shippings: NotRequired[Shippings]
 
@@ -1228,6 +1363,9 @@ class Order(TypedDict):
 
     order_items: NotRequired[list[OrderItem]]
     """The items of the order. Absent when it has none."""
+
+    cancellation: NotRequired[OrderCancellation | None]
+    """Cancellation policy of a booking, and what cancelling now gives back. `null` when the order type of the order has no cancellation policies."""
 
 
 class OrderBillingAddress(TypedDict):
@@ -1255,52 +1393,208 @@ class OrderBillingAddress(TypedDict):
     street_option: NotRequired[str]
 
 
+class OrderCancellationBreakdown(TypedDict):
+    paid: NotRequired[float]
+    """What the customer paid for the booking."""
+
+    refunded: NotRequired[float]
+    """What went back to the customer."""
+
+    retained: NotRequired[float]
+    """What the vendor keeps of the rental price, fees included."""
+
+    handling_fee: NotRequired[float]
+    """What the marketplace keeps for handling the cancellation."""
+
+    commission: NotRequired[float]
+    """What the marketplace keeps as its commission."""
+
+    seller_receives: NotRequired[float]
+    """What reaches the vendor."""
+
+    rule: NotRequired[str | None]
+    """Rule that decided the split."""
+
+
+class OrderCancellation(TypedDict):
+    set: NotRequired[bool]
+    """Whether the listing has its own cancellation policy. Without one, the customer is refunded in full."""
+
+    accepted: NotRequired[bool | None]
+    """Whether cancelling after the vendor confirmed the booking still refunds the customer, under `free_days` and `retention_percent`. `false`: nothing is refunded once confirmed."""
+
+    free_days: NotRequired[int | None]
+    """Days before the start of the rental until which cancelling is free."""
+
+    retention_percent: NotRequired[float | None]
+    """Share of the rental price the vendor keeps after the free period, in percent."""
+
+    handling_fee_percent: NotRequired[float]
+    """Handling fee the marketplace keeps on any cancellation, in percent. `0` when there is none."""
+
+    handling_fee_min: NotRequired[float]
+    """Minimum of the handling fee. `0` when there is none."""
+
+    sentences: NotRequired[list[str]]
+    """The policy, one sentence per item, in the customer's language."""
+
+    summary: NotRequired[str]
+    """`sentences` joined in one paragraph."""
+
+    refund: NotRequired[float | None]
+    """Amount refunded: what cancelling now would give back, or what was given back once the booking is canceled."""
+
+    refund_text: NotRequired[str]
+    """`refund` formatted with its currency."""
+
+    rule: NotRequired[str | None]
+    """Rule that decides the refund."""
+
+    rule_label: NotRequired[str]
+    """`rule` in the customer's words."""
+
+    handling_fee: NotRequired[float]
+    """Handling fee this cancellation keeps."""
+
+    handling_fee_text: NotRequired[str]
+    """`handling_fee` formatted with its currency. Only present when there is a fee."""
+
+    free_until: NotRequired[str]
+    """Last day to cancel free of charge."""
+
+    free_until_text: NotRequired[str]
+    """`free_until` formatted for display."""
+
+    breakdown: NotRequired[OrderCancellationBreakdown | None]
+    """How a canceled booking was split."""
+
+    owner_charge: NotRequired[float]
+    """Handling fee held back on the vendor's next payout when the vendor canceled."""
+
+    owner_charge_text: NotRequired[str]
+    """`owner_charge` formatted with its currency."""
+
+
 class OrderItem(TypedDict):
     object: NotRequired[str]
 
     id: NotRequired[int]
     """Order item's unique identifier"""
 
-    add_ons: NotRequired[list[object]]
+    add_ons: NotRequired[list[OrderAddOn] | None]
+    """Add-ons chosen by the customer, `null` when there are none"""
 
-    amount: NotRequired[str]
-    """Total amount of the item"""
+    admin_add_ons: NotRequired[list[OrderAddOn] | None]
+    """Add-ons set by the marketplace, `null` when there are none"""
 
-    options: NotRequired[list[object]]
-    """Options chosen for the item"""
+    amount: NotRequired[str | None]
+    """Total amount of the item, after discount"""
+
+    base_amount: NotRequired[str | float | None]
+    """Total amount of the item before the coupon discount: the same string as `amount` without a coupon, a number with one"""
+
+    coupon_type: NotRequired[str | None]
+    """Type of the coupon applied to the item, `null` without a coupon"""
+
+    options: NotRequired[list[OrderItemOptionsItem] | None]
+    """Options chosen for the item, `null` when there are none"""
+
+    variants: NotRequired[list[OrderItemVariantsItem] | None]
+    """Variants ordered, `null` when there are none"""
 
     currency: NotRequired[str]
 
-    downloadable_assets: NotRequired[list[object]]
+    downloadable_assets: NotRequired[list[OrderItemDownloadableAssetsItem] | None]
+    """Files delivered with the item, for digital products; `null` when there are none"""
 
-    listing: NotRequired[Listing]
+    listing: NotRequired[Listing | None]
+    """The listing, without its `supplier`; `null` when the listing is no longer available"""
 
-    listing_id: NotRequired[int]
+    listing_id: NotRequired[int | None]
+    """Identifier of the listing, `null` once it is deleted"""
 
-    listing_image: NotRequired[str]
+    listing_image: NotRequired[str | None]
+    """Cover image of the listing"""
 
-    listing_sku: NotRequired[str]
+    listing_sku: NotRequired[str | None]
 
-    listing_title: NotRequired[str]
+    listing_title: NotRequired[str | None]
 
-    listing_unit_price: NotRequired[str]
+    listing_unit_price: NotRequired[str | None]
 
     custom_unit_price: NotRequired[str | None]
     """Unit price charged for this item when it differs from the listing's"""
 
-    listing_weight: NotRequired[str]
+    listing_weight: NotRequired[str | None]
 
     qty: NotRequired[float]
 
-    token: NotRequired[str]
+    token: NotRequired[str | None]
+    """Unique key of the item"""
 
-    properties: NotRequired[list[object]]
+    properties: NotRequired[dict[str, object] | None]
+    """Custom properties of the item, `null` when it has none"""
 
     status: NotRequired[str]
     """Status of the item; `new` until the vendor handles it"""
 
     refusal_reason: NotRequired[str | None]
     """Why the vendor declined the item"""
+
+    start_datetime: NotRequired[str]
+    """Start of the booking. Present only for bookings."""
+
+    start_datetime_format: NotRequired[Literal["date", "time", "datetime"]]
+    """What `start_datetime` holds. Present only when set."""
+
+    end_datetime: NotRequired[str]
+    """End of the booking. Present only for bookings."""
+
+    end_datetime_format: NotRequired[Literal["date", "time", "datetime"]]
+    """What `end_datetime` holds. Present only when set."""
+
+
+class OrderItemOptionsItem(TypedDict):
+    name: NotRequired[str]
+
+    value: NotRequired[str]
+
+
+class OrderItemVariantsItem(TypedDict):
+    object: NotRequired[str]
+
+    id: NotRequired[int | None]
+
+    title: NotRequired[str | None]
+
+    qty: NotRequired[str | None]
+
+    unit_weight: NotRequired[str | None]
+
+    total_weight: NotRequired[str | None]
+
+    unit_price: NotRequired[str | None]
+
+    price_unit_label: NotRequired[str | None]
+
+    amount: NotRequired[str | None]
+
+    currency: NotRequired[str | None]
+
+
+class OrderItemDownloadableAssetsItem(TypedDict):
+    object: NotRequired[str]
+
+    title: NotRequired[str]
+    """File name"""
+
+    version: NotRequired[str | None]
+
+    download_url: NotRequired[str]
+
+    file_size: NotRequired[int | None]
+
+    file_type: NotRequired[str | None]
 
 
 class OrderMessage(TypedDict):
@@ -1358,330 +1652,9 @@ class PaymentGateway(TypedDict):
     created: NotRequired[str]
 
 
-class Payout(TypedDict):
-    status: NotRequired[Literal["not_available", "success"]]
-    """`success` once an amount has been paid out to the vendor, `not_available` otherwise"""
-
-    amount: NotRequired[str | None]
-    """Amount paid out to the vendor"""
-
-    amount_with_currency: NotRequired[str]
-    """Amount paid out, formatted with its currency"""
-
-    requested_at: NotRequired[int | None]
-    """When the payout was requested from the payment provider, as a Unix timestamp"""
-
-    completed_at: NotRequired[int | None]
-    """When the payment provider sent the payout to the bank, as a Unix timestamp"""
-
-    arrival_date: NotRequired[int | None]
-    """When the funds reach the bank account, as a Unix timestamp"""
-
-
-class ShippingRates(TypedDict):
-    """A shipping rate customers can choose at checkout."""
-
-    id: NotRequired[int]
-    """Shipping rate's unique identifier"""
-
-    object: NotRequired[str]
-
-    title: NotRequired[str | None]
-    """Name shown to customers"""
-
-    description: NotRequired[str | None]
-    """Short description"""
-
-    details_in_cart: NotRequired[str | None]
-    """Details shown in the cart"""
-
-    price: NotRequired[str | None]
-    """Price of the shipping"""
-
-    step_price: NotRequired[str | None]
-    """Price added for each additional item"""
-
-    always_selected: NotRequired[bool | None]
-    """Whether the rate is selected by default"""
-
-    is_online: NotRequired[bool | None]
-    """Whether the rate is offered"""
-
-    pickup_delivery: NotRequired[bool | None]
-    """Whether the customer collects the order in person, so that no shipping address is needed"""
-
-    shipping_fees_paid_out_to_supplier: NotRequired[bool | None]
-    """Whether the shipping fees are paid out to the vendor (otherwise they go to the marketplace)"""
-
-    apply_to_all_countries: NotRequired[bool | None]
-    """Whether the rate applies to every country"""
-
-    restricted_countries: NotRequired[list[str] | None]
-    """Countries the rate is restricted to, when it does not apply to every country"""
-
-    carrier_alias: NotRequired[str | None]
-    """Identifier of the carrier"""
-
-    tracking_number_pattern: NotRequired[str | None]
-    """Expected format of the tracking numbers"""
-
-    tracking_url: NotRequired[str | None]
-    """Tracking URL of the carrier"""
-
-    sort_priority: NotRequired[int | None]
-    """Position of the rate in lists, lowest first"""
-
-    external_id: NotRequired[str | None]
-    """Your own identifier for this rate"""
-
-
-class Shippings(TypedDict):
-    id: NotRequired[int]
-
-    amount: NotRequired[str]
-
-    carrier: NotRequired[str]
-
-    title: NotRequired[str]
-
-    tracking_number: NotRequired[str]
-
-    tracking_url: NotRequired[str | None]
-    """Tracking URL of the parcel, or the tracking number when there is no URL"""
-
-    pickup_details: NotRequired[str | None]
-    """Details of the pickup point chosen by the customer, as HTML, when the carrier uses pickup points"""
-
-    pickup_id: NotRequired[str | None]
-    """Identifier of the pickup point chosen by the customer"""
-
-    address: NotRequired[ShippingsAddress]
-
-
-class ShippingsAddress(TypedDict):
-    id: NotRequired[int]
-
-    object: NotRequired[str]
-
-    city: NotRequired[str]
-
-    country: NotRequired[str]
-
-    mobile: NotRequired[str]
-
-    name: NotRequired[str]
-    """Last name and first name"""
-
-    phone: NotRequired[str]
-
-    postcode: NotRequired[str]
-
-    state: NotRequired[str]
-
-    street: NotRequired[str]
-
-    street_option: NotRequired[str]
-
-
 class SmartFees(TypedDict):
     fee_target: NotRequired[str]
 
     rule_title: NotRequired[str]
 
     fee_amount: NotRequired[str]
-
-
-class User(TypedDict):
-    """A member of your marketplace, customer or vendor, as the Admin API returns it."""
-
-    id: NotRequired[int]
-    """User's unique identifier"""
-
-    object: NotRequired[str]
-
-    external_id: NotRequired[str | None]
-    """Your own identifier for this user"""
-
-    account_type: NotRequired[Literal["individual", "company", "non_profit", "soletrader"] | None]
-
-    address_city: NotRequired[str | None]
-
-    address_country: NotRequired[str | None]
-    """Two-letter country code"""
-
-    address_line1: NotRequired[str | None]
-
-    address_line2: NotRequired[str | None]
-
-    address_state: NotRequired[str | None]
-
-    address_zipcode: NotRequired[str | None]
-
-    attributes: NotRequired[dict[str, object] | None]
-    """Values of the user's custom profile fields"""
-
-    avatar: NotRequired[str | None]
-    """Absolute URL of the profile image"""
-
-    birthday: NotRequired[str | None]
-
-    business_name: NotRequired[str | None]
-    """Company or organization name"""
-
-    can_post_listing: NotRequired[bool]
-    """Whether the user's group may publish listings"""
-
-    is_onboarding: NotRequired[bool]
-    """Whether the user's group goes through onboarding"""
-
-    company: NotRequired[UserCompany]
-    """Company details. Absent when `account_type` is `individual`."""
-
-    created_at: NotRequired[str]
-    """Sign-up date, `YYYY-MM-DD HH:MM:SS`"""
-
-    email: NotRequired[str]
-
-    first_name: NotRequired[str | None]
-
-    group: NotRequired[Group]
-
-    group_id: NotRequired[int]
-    """Identifier of the user's group. Deprecated in responses: read `group.id`."""
-
-    lang: NotRequired[str | None]
-    """Language code"""
-
-    last_name: NotRequired[str | None]
-
-    listing_count: NotRequired[int | None]
-    """Number of the user's listings"""
-
-    listing_count_any_status: NotRequired[int]
-    """Number of the user's listings, whatever their status"""
-
-    locale: NotRequired[str | None]
-    """Same value as `lang`"""
-
-    metafields: NotRequired[list[Metafield] | None]
-    """The user's metafields, when they are loaded; null otherwise"""
-
-    nationality: NotRequired[str | None]
-    """Two-letter country code"""
-
-    average_rating: NotRequired[float | None]
-    """Average rating from the reviews the user received"""
-
-    phone_country_code: NotRequired[str | None]
-
-    phone_number: NotRequired[str | None]
-
-    profile_url: NotRequired[str | None]
-    """Absolute URL of the user's public profile"""
-
-    public_name: NotRequired[str]
-    """Name shown publicly, following your display settings"""
-
-    status: NotRequired[Literal["enabled", "disabled", "unknown"]]
-    """Account status"""
-
-    identity_status: NotRequired[Literal["not_completed", "completed"] | None]
-    """Whether the user completed their identity details"""
-
-    review_count: NotRequired[int | None]
-    """Number of reviews the user received"""
-
-    timezone: NotRequired[str | None]
-
-    username: NotRequired[str | None]
-
-
-class UserCompany(TypedDict):
-    object: NotRequired[str]
-
-    address_line1: NotRequired[str | None]
-
-    address_line2: NotRequired[str | None]
-
-    address_city: NotRequired[str | None]
-
-    address_country: NotRequired[str | None]
-
-    address_state: NotRequired[str | None]
-
-    address_zipcode: NotRequired[str | None]
-
-    name: NotRequired[str | None]
-
-    number: NotRequired[str | None]
-    """Company registration number"""
-
-    website_url: NotRequired[str | None]
-
-
-class Variant(TypedDict):
-    """A version of a listing that differs by size, color or any other characteristic, with its own price, SKU and stock."""
-
-    id: NotRequired[int]
-    """Variant's unique identifier"""
-
-    object: NotRequired[str]
-
-    external_id: NotRequired[str | None]
-    """Your own reference for the variant"""
-
-    listing_id: NotRequired[int]
-    """Unique identifier of the listing the variant belongs to"""
-
-    price: NotRequired[str | None]
-
-    price_unit: NotRequired[int | None]
-
-    quantity: NotRequired[str | None]
-    """The quantity of the variant that is available for sale, with four decimal places"""
-
-    sort_priority: NotRequired[float | None]
-    """Sorts the variants with the lowest number first. Negative numbers are allowed."""
-
-    sku: NotRequired[str | None]
-
-    title: str
-
-    weight: NotRequired[str | None]
-
-    cover_id: NotRequired[int | None]
-    """Unique identifier of the listing image used for this variant"""
-
-
-class VariantInput(TypedDict):
-    """A version of a listing that differs by size, color or any other characteristic, with its own price, SKU and stock."""
-
-    id: NotRequired[int]
-    """Variant's unique identifier"""
-
-    object: NotRequired[str]
-
-    external_id: NotRequired[str | None]
-    """Your own reference for the variant"""
-
-    listing_id: NotRequired[int]
-    """Unique identifier of the listing the variant belongs to"""
-
-    price: NotRequired[str | float | None]
-
-    price_unit: NotRequired[int | None]
-
-    quantity: NotRequired[str | float | None]
-    """The quantity of the variant that is available for sale, with four decimal places"""
-
-    sort_priority: NotRequired[float | None]
-    """Sorts the variants with the lowest number first. Negative numbers are allowed."""
-
-    sku: NotRequired[str | None]
-
-    title: str
-
-    weight: NotRequired[str | float | None]
-
-    cover_id: NotRequired[int | None]
-    """Unique identifier of the listing image used for this variant"""
