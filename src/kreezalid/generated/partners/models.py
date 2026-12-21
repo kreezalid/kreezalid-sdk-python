@@ -905,8 +905,8 @@ class OrderItem(TypedDict):
     amount: NotRequired[str | None]
     """Total amount of the item, after discount"""
 
-    base_amount: NotRequired[str | float | None]
-    """Total amount of the item before the coupon discount: the same string as `amount` without a coupon, a number with one"""
+    base_amount: NotRequired[str | None]
+    """Total amount of the item before the coupon discount: the same as `amount` without a coupon"""
 
     coupon_type: NotRequired[str | None]
     """Type of the coupon applied to the item, `null` without a coupon"""
@@ -978,23 +978,23 @@ class OrderItemOptionsItem(TypedDict):
 class OrderItemVariantsItem(TypedDict):
     object: NotRequired[str]
 
-    id: NotRequired[int | None]
+    id: NotRequired[int]
 
-    title: NotRequired[str | None]
+    title: NotRequired[str]
 
-    qty: NotRequired[str | None]
+    qty: NotRequired[str]
 
     unit_weight: NotRequired[str | None]
 
     total_weight: NotRequired[str | None]
 
-    unit_price: NotRequired[str | None]
+    unit_price: NotRequired[str]
 
     price_unit_label: NotRequired[str | None]
 
-    amount: NotRequired[str | None]
+    amount: NotRequired[str]
 
-    currency: NotRequired[str | None]
+    currency: NotRequired[str]
 
 
 class OrderItemDownloadableAssetsItem(TypedDict):
