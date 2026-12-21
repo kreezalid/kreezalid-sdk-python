@@ -35,6 +35,7 @@ __all__ = [
     "CatalogListing",
     "Category",
     "CategoryMeta",
+    "CategoryConfigurableAttributesItem",
     "Checkout",
     "CheckoutTermsMarketplace",
     "CheckoutTermsSellersItem",
@@ -357,9 +358,9 @@ class Listing(TypedDict):
     formatted_price: NotRequired[str]
     """Price ready for display, with currency and price unit. May contain HTML markup. When the price is zero, the free label of the listing type (or `Free`)."""
 
-    lat: NotRequired[float | None]
+    lat: NotRequired[str | None]
 
-    lng: NotRequired[float | None]
+    lng: NotRequired[str | None]
 
     location: NotRequired[str | None]
 
@@ -381,7 +382,7 @@ class Listing(TypedDict):
     original_price: NotRequired[str | None]
     """Price before discount."""
 
-    price: NotRequired[float | None]
+    price: NotRequired[str | None]
     """Price of the listing. When the listing has variants, the lowest variant price."""
 
     price_unit: NotRequired[str | None]
@@ -488,7 +489,7 @@ class ListingAddOnsItem(TypedDict):
 
     listing_id: NotRequired[int]
 
-    price: NotRequired[float]
+    price: NotRequired[str]
 
     description: NotRequired[str | None]
 
@@ -565,11 +566,11 @@ class ListingShippingMethodsItem(TypedDict):
     is_hand_delivery: NotRequired[bool]
     """Whether the buyer collects the item in person."""
 
-    price: NotRequired[float]
+    price: NotRequired[str]
 
     sort_priority: NotRequired[int]
 
-    step_price: NotRequired[float]
+    step_price: NotRequired[str]
     """Price added for each extra item."""
 
     title: NotRequired[str]
@@ -578,9 +579,9 @@ class ListingShippingMethodsItem(TypedDict):
 
 
 class ListingGeoloc(TypedDict):
-    lat: NotRequired[float | None]
+    lat: NotRequired[str | None]
 
-    lng: NotRequired[float | None]
+    lng: NotRequired[str | None]
 
 
 class ListingOrderType(TypedDict):
@@ -699,6 +700,15 @@ class Category(TypedDict):
     meta: NotRequired[CategoryMeta]
     """Search-engine title and description of the category page. Only returned by `GET /categories/{id}`, for the requested category, when one of them is set."""
 
+    is_featured: NotRequired[bool]
+    """Whether the marketplace features the category. Sent on a few marketplaces only."""
+
+    metafields: NotRequired[dict[str, dict[str, object]] | None]
+    """Custom data attached to the category, grouped by namespace then keyed by title; `null` when it has none. Sent on a few marketplaces only."""
+
+    configurable_attributes: NotRequired[list[CategoryConfigurableAttributesItem]]
+    """The attributes of the category a buyer picks a value of, with their values keyed by option identifier. Sent on a few marketplaces only, when the category has some."""
+
     children: NotRequired[list[Category]]
     """Sub-categories, each with its own `children`. Their entries carry `object`, `id`, `title`, `slug`, `url`, `product_count`, `child_count`, `image`, `image_alt` and `children`."""
 
@@ -707,6 +717,22 @@ class CategoryMeta(TypedDict):
     title: NotRequired[str]
 
     description: NotRequired[str]
+
+
+class CategoryConfigurableAttributesItem(TypedDict):
+    id: NotRequired[int]
+
+    alias: NotRequired[str]
+
+    title: NotRequired[str]
+
+    input_type: NotRequired[str]
+
+    value_type: NotRequired[str | None]
+
+    required: NotRequired[bool]
+
+    values: NotRequired[dict[str, str]]
 
 
 class Checkout(TypedDict):
@@ -983,13 +1009,13 @@ class ListingVariant(TypedDict):
 
     listing_id: NotRequired[int]
 
-    price: NotRequired[float | None]
+    price: NotRequired[str | None]
 
     price_unit: NotRequired[dict[str, object] | None]
     """Price unit of the variant, or `null`."""
 
-    quantity: NotRequired[int | None]
-    """Stock of the variant."""
+    quantity: NotRequired[str | None]
+    """Stock of the variant, with four decimal places."""
 
     sort_priority: NotRequired[int | None]
 
@@ -997,10 +1023,25 @@ class ListingVariant(TypedDict):
 
     title: NotRequired[str | None]
 
-    weight: NotRequired[float | None]
+    weight: NotRequired[str | None]
 
     cover_id: NotRequired[int | None]
     """Identifier of the listing image shown for this variant."""
+
+    barcode: NotRequired[str | None]
+    """Barcode of the variant (EAN, UPC…)."""
+
+    inventory_policy: NotRequired[Literal["deny", "continue"]]
+    """Whether the variant can still be bought once out of stock: `deny` (no, the default) or `continue` (yes)."""
+
+    options: NotRequired[list[str]]
+    """The variant's value of each of the listing's options, in option order."""
+
+    option_value_ids: NotRequired[list[int]]
+    """Identifiers of the option values the variant is made of."""
+
+    available: NotRequired[bool]
+    """Whether the variant can be bought now: it has stock left or no stock count, it may be sold out of stock (`inventory_policy` `continue`), or its listing does not count stock."""
 
 
 class Order(TypedDict):
@@ -1477,8 +1518,8 @@ class OrderTransaction(TypedDict):
     psp_config_id: NotRequired[int | None]
     """Identifier of the payment provider configuration of the marketplace."""
 
-    psp_id: NotRequired[str | None]
-    """Identifier of the member at the payment provider."""
+    psp_id: NotRequired[int | None]
+    """Identifier of the payment provider, whose name is `psp`."""
 
     psp_transaction_id: NotRequired[str | None]
     """Identifier of the transaction at the payment provider."""
@@ -1704,8 +1745,8 @@ class User(TypedDict):
     group: NotRequired[UserGroup]
     """The member group (type of account) the member belongs to."""
 
-    can_post_listing: NotRequired[bool]
-    """Whether the member's group may publish listings."""
+    can_post_listing: NotRequired[bool | None]
+    """Whether the member's group may publish listings: `false` without a group, `null` when the group does not say."""
 
     is_onboarding: NotRequired[bool | None]
     """Whether the member's group is an onboarding group."""
@@ -1794,15 +1835,25 @@ class WishlistItem(TypedDict):
 
 
 class WishlistItemListingImageCover(TypedDict):
+    id: NotRequired[int]
+
     listing_id: NotRequired[int]
 
     path: NotRequired[str]
 
+    src: NotRequired[str]
+    """Same value as `path`."""
+
 
 class WishlistItemListingCategory(TypedDict):
+    id: NotRequired[int]
+
     title: NotRequired[str]
 
     slug: NotRequired[str]
+
+    url: NotRequired[str | None]
+    """Path of the category page on the marketplace."""
 
 
 class WishlistItemListingPriceUnit(TypedDict):
