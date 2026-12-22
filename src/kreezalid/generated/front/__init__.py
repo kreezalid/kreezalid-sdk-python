@@ -31,6 +31,7 @@ __all__ = [
     "CatalogListing",
     "Category",
     "CategoryMeta",
+    "CategoryConfigurableAttributesItem",
     "Checkout",
     "CheckoutTermsMarketplace",
     "CheckoutTermsSellersItem",
