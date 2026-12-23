@@ -102,7 +102,7 @@ class OrdersUpdateBody(TypedDict):
     fulfillment_status: NotRequired[str | None]
 
     order_items: NotRequired[list[OrdersUpdateBodyOrderItemsItem]]
-    """Order items to update, each identified by its `id`; only `status`, `refusal_reason` and `external_id` can be changed."""
+    """Order items to update, each identified by its `id`; only `external_id` can be changed."""
 
 
 class OrdersUpdateBodyOrderItemsItem(TypedDict):

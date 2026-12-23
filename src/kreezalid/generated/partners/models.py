@@ -747,7 +747,7 @@ class Order(TypedDict):
     """When the order is cancelled unless the vendor accepts it, as a Unix timestamp. Only present while the order is `new` and has an acceptance deadline."""
 
     hand_delivery_code: NotRequired[str | None]
-    """Code the customer gives the vendor on a hand delivery"""
+    """Always `null`: the customer gives this code to the vendor on a hand delivery"""
 
     requires_shipping: NotRequired[bool]
 
