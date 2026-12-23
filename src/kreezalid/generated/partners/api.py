@@ -283,7 +283,9 @@ class PartnersListings:
     ) -> ListingsUpdateResult:
         """Update listing
 
-        Updates one of your listings. Send only the fields you change. `PUT /listings/{id}` behaves the same. The listing always stays yours, and its homepage placement (decided by the marketplace) is kept. Sending `images` replaces all the current images; sending `order_type_url_token` moves the listing to that order type.
+        Updates one of your listings. Send only the fields you change. `PUT /listings/{id}` behaves the same. The listing always stays yours, and its homepage placement (decided by the marketplace) is kept. Sending `images` replaces all the current images; sending `order_type_url_token` moves the listing to that order type. An approved listing moved into an order type whose listings the marketplace reviews goes back to its review (`admin_status` `waiting`).
+
+        The fields the marketplace or the platform keeps (moderation, homepage, owner, pre-publication, counters…) are ignored, and so are the records the listing only points to (`category`, `order_type`, `user`): move the listing with `category_id` and `order_type_url_token`.
 
         Sending `attributes` changes the attributes sent and keeps the others: a required attribute already filled in need not be sent again.
 
@@ -401,11 +403,11 @@ class PartnersOrders:
     ) -> OrdersUpdateResult:
         """Update an order
 
-        Updates one of the orders received by your vendor account, typically its `status` or `fulfillment_status`. `PUT /orders/{id}` behaves the same. Send the order fields to change, at the top level of the body or wrapped in an `order` object. The order always stays yours. To update order items, send them in `order_items` (or `items`), each with the `id` of an existing item of this order; every item of the list is updated.
+        Reports the shipping of one of the orders received by your vendor account, and keeps your own references on it. `PUT /orders/{id}` behaves the same. Send the order fields to change, at the top level of the body or wrapped in an `order` object. The order always stays yours. To update order items, send them in `order_items` (or `items`), each with the `id` of an existing item of this order; every item of the list is updated.
 
-        Only these order fields can be changed: `status`, `fulfillment_status`, `tracking_number`, `shipping_carrier`, `refusal_reason`, `external_id`, `note`, `note_attributes`, `tags`, `meta_data`; and on an order item: `status`, `refusal_reason`, `external_id`. Amounts (total, fees, payout, item prices) and every other field are read-only: a request carrying one is refused whole with HTTP status 403, and nothing is written.
+        Only these order fields can be changed: `status`, `fulfillment_status`, `tracking_number`, `shipping_carrier`, `external_id`, `note`, `note_attributes`, `tags`, `meta_data`; and on an order item: `external_id`. Amounts (total, fees, payout, item prices) and every other field are read-only: a request carrying one is refused whole with HTTP status 403, and nothing is written.
 
-        `status` must be one of: `draft`, `pending`, `new`, `accepted`, `shipped`, `service_provided`, `customer_confirmed`, `supplier_confirmed`, `declined`, `completed`, `failed`, `canceled`. `fulfillment_status` must be empty or one of: `started`, `scheduled`, `prepared`, `shipped`, `in_transit`, `available`, `delivered`, `executed`, `canceled`, `error`. Any other value is refused with HTTP status 404.
+        The only `status` change allowed is from `accepted` to `shipped`. Accept, decline or cancel an order from the vendor's space on the marketplace, where the payment is captured or refunded. `fulfillment_status` must be empty or one of: `started`, `scheduled`, `prepared`, `shipped`, `in_transit`, `available`, `delivered`, `executed`, `canceled`, `error`. Any other value is refused with HTTP status 404.
 
         When the order cannot be saved, the response still has HTTP status 200, with `success: false`. No notification is sent.
         """
